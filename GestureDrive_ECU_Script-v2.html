@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اسكريبت شرح مشروع GestureDrive - ECU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c8102e;
+            --primary-dark: #9b0c23;
+            --secondary: #1e293b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --text-light: #64748b;
+            --accent: #f1f5f9;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .btn:hover {
+            background-color: #0f172a;
+        }
+
+        .slide-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .slide-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+
+        .slide-header {
+            background-color: var(--accent);
+            padding: 15px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .slide-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .slide-badge {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .slide-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .slide-title-en {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 600;
+            direction: ltr;
+        }
+
+        .slide-body {
+            padding: 22px;
+        }
+
+        .script-box {
+            background-color: #fff9fa;
+            border-right: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 1.08rem;
+            color: #1e293b;
+            margin-bottom: 14px;
+        }
+
+        .tip-box {
+            background-color: #f0fdf4;
+            border-right: 4px solid #16a34a;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #166534;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-light);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        @media print {
+            .controls, .copy-btn {
+                display: none;
+            }
+            .slide-card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>اسكريبت شرح مشروع: Hand Gesture Controlled Car</h1>
+    <p>الجامعة المصرية الصينية (ECU) — دليل العرض التقديمي الكامل باللهجة المصرية (من سلايد 1 إلى 25)</p>
+</header>
+
+<div class="container">
+    <div class="controls">
+        <button class="btn" onclick="window.print()">طباعة / حفظ كـ PDF</button>
+    </div>
+
+    <div id="slidesContainer"></div>
+</div>
+
+<script>
+const slidesData = [
+    {
+        num: "01",
+        titleAr: "الغلاف وعنوان المشروع",
+        titleEn: "Hand Gesture Controlled Car",
+        script: "أهلاً بحضراتكم جميعاً، النهاردة هنقدملكم مشروعنا من الجامعة المصرية الصينية (ECU)، وهو عبارة عن عربية روبوت رباعية الدفع (4WD) بنقدر نتحكم فيها بالكامل عن طريق حركة الإيد، وده باستخدام شريحة ESP32 وتقنية البلوتوث من غير أي أسلاك أو ريموت تقليدي.",
+        tip: "ابدأ بابتسامة وثقة، وشاور على العربية والـ Glove لو معاك في الديمو."
+    },
+    {
+        num: "02",
+        titleAr: "جدول الأعمال (المحتويات)",
+        titleEn: "Agenda",
+        script: "في البرزنتيشن النهاردة هنتكلم عن 6 نقط أساسية: أولاً ملخص المشروع والمشكلة اللي بنحلها، ثانياً تصميم السيستم والاتصال بالبلوتوث، ثالثاً الهاردوير والتوصيلات، رابعاً خطوات الاختبار الآمن، خامساً التطويرات المستقبلية، وأخيراً هنختم بملخص سريع.",
+        tip: "خلي مرورك على السلايد دي سريع ومباشر عشان متضيعش وقت."
+    },
+    {
+        num: "03",
+        titleAr: "ملخص المشروع",
+        titleEn: "Project Summary",
+        script: "باختصار فكرة المشروع بتشتغل كالتالي: عندنا وحدة تحكم بتتلبس في الإيد (Wearable Controller) بتقرأ ميلان الإيد، وبتبعت حرف واحد بس للعربية: F لقدام، B لورا، L شمال، R يمين، أو S للوقوف. في العربية، درايفر L298N بيتحكم في الـ 4 مواتير، وعاملين نظام أمان بيفرمل العربية أوتوماتيك لو الاتصال فصل.",
+        tip: "وضّح الحروف الخمسة بإيدك عشان الجمهور يتخيل الحركة."
+    },
+    {
+        num: "04",
+        titleAr: "المقدمة والمميزات",
+        titleEn: "Introduction",
+        script: "ليه اخترنا التحكم بالإيماءات (Gesture Control)؟ لأنه بيقلل التعقيد في التعامل مع الروبوت وبيخلي التحكم طبيعي جداً ومناسب للعروض والتطبيقات الميدانية. كمان اعتمدنا على البلوتوث المدمج جوه الـ ESP32، وده وفر علينا استخدام موديولات خارجية زي الـ HC-05 أو وجع دماغ الـ Pairing والـ PIN codes.",
+        tip: "أكد على ميزة الاستغناء عن الـ HC-05 لأنها نقطة قوة هندسية في التبسيط."
+    },
+    {
+        num: "05",
+        titleAr: "المشكلة الهندسية والتحديات",
+        titleEn: "Problem Statement",
+        script: "واجهتنا 4 تحديات هندسية أساسية واحنا بنصمم المشروع: أولاً أطراف الميكروكنترولر (MCU pins) متقدرش تدي تيار كافي يشغل المواتير. ثانياً متقدرش تعكس القطبية لوحدها عشان العربية ترجع لورا. ثالثاً وحدة التحكم والعربية محتاجين جهود كهربائية مختلفة. رابعاً لازم السيستم يكون آمن (Fail-safe) ويقف فوراً لو الإشارة قطعت.",
+        tip: "اربط كل مشكلة بالحل بتاعها اللي هييجي في السلايدات الجاية."
+    },
+    {
+        num: "06",
+        titleAr: "الخلفية العلمية وطريقة الحركة",
+        titleEn: "Background",
+        script: "النظام بيعتمد على استشعار الميلان بالجاذبية الأرضية (Gravity-based tilt sensing)، يعني مش محتاجين كاميرات وبيشتغل في أي إضاءة عادية من غير مشاكل. أما بالنسبة لحركة العربية، فبنستخدم نظام الـ Skid Steering: لما الجانبين اليمين والشمال يلفوا في نفس الاتجاه العربية بتمشي لقدام أو لورا، ولما يلفوا عكس بعض العربية بتلف يمين أو شمال.",
+        tip: "اشرح فكرة الـ Skid Steering ببساطة زي حركة الدبابة."
+    },
+    {
+        num: "07",
+        titleAr: "معمارية النظام",
+        titleEn: "System Architecture",
+        script: "السيستم مقسوم لجزئين منفصلين تماماً: جوانتي الإرسال (Transmitter glove) وشاسيه العربية المستقبل (Receiver chassis). كل جزء ليه بطاريته المستقلة وأرضي مشترك (Shared ground) جوه كل دايرة، وده بيمنع الشوشرة والـ Noise اللي بتعملها المواتير على قراءات السنسور.",
+        tip: "نقطة فصل البطاريات وعزل الـ Noise دي مهمة جداً لو دكتور سألك في المناقشة."
+    },
+    {
+        num: "08",
+        titleAr: "بروتوكول البلوتوث والأوامر",
+        titleEn: "Bluetooth Protocol & Commands",
+        script: "التواصل بيتم لاسلكياً عبر Bluetooth Serial من الجوانتي (HandRemote) للعربية (HandCar). بنبعت Byte واحد بس في المرة (حرف واحد من F, B, L, R, S)، وده بيخلي زمن الاستجابة (Latency) قليل جداً والعربية بتستجيب لحظياً لحركة إيدك.",
+        tip: "قول إن إرسال حرف واحد بيخلي البروتوكول خفيف وسريع جداً."
+    },
+    {
+        num: "09",
+        titleAr: "منطق الميلان وزوايا التحكم",
+        titleEn: "Tilt Logic & Thresholds",
+        script: "البرنامج بيقارن زاوية ميلان إيدك الحالية بوضعية الراحة المتسجلة (Rest pose). لو ملت لقدام أو للجناب بحوالي 20 درجة العربية بتتحرك في الاتجاه ده، ولو ملت لورا بحوالي 14 درجة بترجع لورا. وعاملين منطقة أمان أو Release band عشان نمنع التذبذب (Chatter) لما إيدك تكون في النص.",
+        tip: "ممكن حد يسألك ليه الرجوع 14 درجة مش 20؟ الإجابة: لأن حركة معصم الإيد لورا أصعب فيزيائياً من لقدام."
+    },
+    {
+        num: "10",
+        titleAr: "المعايرة بزرار BOOT",
+        titleEn: "BOOT Calibration",
+        script: "عشان نضمن دقة التحكم لو السنسور اتحرك من مكانه أو لو شخص تاني لبس الجوانتي، ضفنا ميزة المعايرة عن طريق زرار الـ BOOT اللي على البوردة. بتدوس عليه وتعمل 4 وضعيات: وضع مسطح (Flat)، لقدام، رجوع، ويمين، وبكده السيستم بيتكيف مع أي مستخدم.",
+        tip: "وضّح إن المعايرة بتخلي المشروع عملي ومش محتاج تعديل في الكود كل شوية."
+    },
+    {
+        num: "11",
+        titleAr: "نظرة عامة على وحدة التحكم (الجوانتي)",
+        titleEn: "Controller Overview",
+        script: "دي المكونات الأساسية لوحدة التحكم اللي في الإيد: سنسور الحركة MPU6050، العقل المدبر ESP32، منظم جهد Mini DC-DC Buck Converter، وبطارية 2S.",
+        tip: "استعرض الصور الأربعة بسرعة كتمهيد لتفاصيل كل قطعة في السلايدات الجاية."
+    },
+    {
+        num: "12",
+        titleAr: "سنسور MPU6050",
+        titleEn: "MPU6050 Sensor",
+        script: "سنسور الـ MPU6050 بيقيس التسارع والدوران في 3 محاور (3-axis). متوصل بالـ ESP32 عن طريق بروتوكول I2C على أطراف 21 و 22، وبيشتغل بجهد 3.3 فولت. وأهم حاجة إننا مثبتينه كويس جداً عشان نتجنب أي قراءات غلط بسبب الاهتزاز.",
+        tip: "اذكر أرقام البنات (21 SDA و 22 SCL) بثقة."
+    },
+    {
+        num: "13",
+        titleAr: "شريحة ESP32 في وحدة التحكم (TX)",
+        titleEn: "Controller ESP32 (TX)",
+        script: "دور الـ ESP32 هنا كمرسل (Transmitter) إنه يقرأ البيانات من الـ MPU6050، يطرح منها قيم المعايرة المتسجلة، يحدد الأمر المطلوب ويبعته بالبلوتوث، ولو الاتصال فصل لأي سبب بيعمل إعادة اتصال تلقائي (Auto-reconnect).",
+        tip: "ركز على ميزة الـ Auto-reconnect لأنها بتضمن استقرار التشغيل."
+    },
+    {
+        num: "14",
+        titleAr: "بطارية وحدة التحكم ومنظم الجهد",
+        titleEn: "Controller Battery & Buck Converter",
+        script: "بنغذي وحدة التحكم ببطاريتين ليثيوم 18650 متوصلين على التوالي فبيدونا حوالي 7.4 فولت. الجهد ده عالي على بن الـ VIN في الـ ESP32 على المدى الطويل، فعشان كده استخدمنا Mini Buck Converter وظبطناه بالأفوميتر على 5 فولت بالظبط عشان نحمي البوردة.",
+        tip: "التفصيلة الهندسية دي بتبين إنك فاهم حماية الدوائر ومش موصل أي حاجة وخلاص."
+    },
+    {
+        num: "15",
+        titleAr: "نظرة عامة على العربية (المستقبل)",
+        titleEn: "Car Overview",
+        script: "نيجي بقى للجزء التاني وهو العربية نفسها: مكونة من شاسيه رباعي الدفع 4WD، درايفر مواتير L298N، بوردة ESP32 تانية للاستقبال، وبطارية 3S أكبر عشان تدي عزم وقوة للمواتير.",
+        tip: "قارن بين بطارية الجوانتي (2S) وبطارية العربية (3S)."
+    },
+    {
+        num: "16",
+        titleAr: "شريحة ESP32 في العربية (RX)",
+        titleEn: "Car ESP32 (RX)",
+        script: "الـ ESP32 اللي في العربية (Receiver) بتستقبل الحرف المبعوت وتفك شفرته، وتطلع إشارات الاتجاه والسرعة (PWM) للدرايفر. وضفنا فيها Watchdog أو Timeout مدته 400 مللي ثانية، يعني لو عدى 0.4 ثانية من غير ما تستقبل أمر جديد بتوقف العجل فوراً للأمان.",
+        tip: "رقم 400ms مهم جداً، قوله بوضوح كدليل على الـ Fail-safe."
+    },
+    {
+        num: "17",
+        titleAr: "درايفر L298N ونظام الدفع الرباعي",
+        titleEn: "L298N & 4WD Drivetrain",
+        script: "زي ما قلنا أطراف الـ GPIO متقدرش تشغل المواتير مباشرة، فبنستخدم درايفر L298N اللي بيتحمل التيار العالي وبيعكس القطبية. وعشان عندنا 4 مواتير والدرايفر قناتين بس، وصلنا كل موتورين في نفس الجنب (اليمين مع بعض والشمال مع بعض) على التوازي.",
+        tip: "اشرح ليه وصلنا المواتير توازي (Parallel) عشان ياخدوا نفس الجهد."
+    },
+    {
+        num: "18",
+        titleAr: "مسارات الطاقة والأرضي المشترك",
+        titleEn: "Power Rails & Shared Ground",
+        script: "البطارية الـ 3S (حوالي 11.1 فولت) بتغذي مدخل الـ 12V في درايفر L298N، ومنظم الجهد الداخلي اللي في الدرايفر بيطلع 5 فولت بنغذي بيها الـ ESP32 من بن الـ VIN، مع توحيد الأرضي (Shared Ground). وشيلنا الجمبرز بتوع ENA و ENB عشان نتحكم في السرعة بالـ PWM، مع التأكيد إن جمبر الـ 5V-EN يفضل راكب طالما الجهد أقل من 12 فولت.",
+        tip: "دي من أهم السلايدات التقنية، اشرحها بهدوء ووضوح."
+    },
+    {
+        num: "19",
+        titleAr: "ملخص توصيلات وحدة التحكم",
+        titleEn: "Controller Wiring Recap",
+        script: "كمراجعة سريعة لتوصيلات الجوانتي: السلك الأحمر 3.3 فولت، الأسود أرضي، البرتقالي SCL، والأزرق SDA. وأسلاك الباور الحمراء والأسود متوصلة بعد منظم الجهد (الـ Buck Converter).",
+        tip: "السلايد دي مرجع سريع لترتيب الألوان لو بتراجع التوصيل."
+    },
+    {
+        num: "20",
+        titleAr: "توصيلات العربية وتمهيد للتطويرات",
+        titleEn: "Car Wiring & Upgrade Lead-In",
+        script: "في العربية عندنا 6 أسلاك تحكم طالعين من الـ ESP32 رايحين للـ L298N، وأسلاك المواتير متوصلة توازي. وملاحظة مهمة جداً وقت البرمجة: لازم نفصل سلك الـ 5 فولت اللي جاي من الدرايفر قبل ما نوصل كابل الـ USB بالكمبيوتر عشان ميحصلش تعارض في الباور.",
+        tip: "تحذير فصل الـ 5V قبل الـ USB بيبين خبرتك العملية في التعامل مع البورد."
+    },
+    {
+        num: "21",
+        titleAr: "خطوات التشغيل والاختبار الآمن",
+        titleEn: "Bring-Up & Safe Testing",
+        script: "عشان نشغل السيستم بأمان بنمشي على 4 خطوات: أولاً نظبط جهد الـ Buck Converter قبل التوصيل، ثانياً نشغل العربية عشان تبدأ تبث إشارة البلوتوث، ثالثاً نشغل الجوانتي عشان يعمل ربط أوتوماتيك، ورابعاً نختبر الحركة والعجل مرفوع عن الأرض الأول قبل ما ننزلها تمشي.",
+        tip: "ترتيب التشغيل (العربية الأول بعدين الجوانتي) نقطة مهمة جداً."
+    },
+    {
+        num: "22",
+        titleAr: "تحسينات الأمان وتوزيع الوزن",
+        titleEn: "Safety & Balance Improvements",
+        script: "كخطوة قادمة لتحسين الأداء، نقدر نضيف سنسور مسافة أمامي (Ultrasonic) يفرمل العربية تلقائياً لو فيه عائق قدامها. كمان نقدر نعمل بروفايلات سرعة (PWM profiles) تناسب السيراميك أو السجاد، ونحط البطارية في نص الشاسيه بالظبط عشان الدوران يكون متزن.",
+        tip: "هنا بتبدأ تعرض رؤيتك لتطوير المشروع."
+    },
+    {
+        num: "23",
+        titleAr: "تطويرات عملية في الهاردوير",
+        titleEn: "Practical Upgrades",
+        script: "من التحسينات العملية برضه: تركيب مكثفات 0.1 ميكروفاراد على أطراف المواتير لتقليل الشوشرة ومنع إن الـ ESP32 يعمل ريستارت لوحده. بالإضافة لعمل Sensor Fusion لدمج قراءات التسارع والجيروسكوب لدقة أعلى، وإضافة إنذار انخفاض البطارية لما توصل لـ 6.5 فولت.",
+        tip: "ذكر مكثفات الـ 0.1µF وحل مشكلة الـ Reset بيعجب دكاترة الهندسة جداً."
+    },
+    {
+        num: "24",
+        titleAr: "التطوير المستقبلي للنظام",
+        titleEn: "Future Development",
+        script: "على المدى البعيد، المشروع قابل للتوسع بشكل كبير: نقدر نخلي السرعة تناسبية (Proportional) حسب درجة ميلان الإيد، نركب كاميرا ESP32-CAM للبث المباشر، نضيف وضع القيادة الذاتية وتتبع الخطوط، نحط موتور اهتزاز (Haptic feedback) في الجوانتي ينبهك لو فيه عائق، نعمل تطبيق موبايل يعرض حالة البطارية والإشارة، وفي الآخر نصمم بوردة مطبوعة (Custom PCB) تصغر حجم الجوانتي.",
+        tip: "استعرض النقط الستة بحماس كرؤية متكاملة للمنتج النهائي."
+    },
+    {
+        num: "25",
+        titleAr: "الخاتمة",
+        titleEn: "Conclusion",
+        script: "في الختام، قدرنا نبني نظام قيادة بالإيماءات لاسلكي بالكامل، بهاردوير بسيط وواضح، ومسارات طاقة منظمة، ونظام أمان بيوقف العربية فوراً عند انقطاع الاتصال. شكراً ليكم، وجاهزين لأي أسئلة أو لتشغيل الديمو العملي دلوقتي.",
+        tip: "اربط الخاتمة بالعرض العملي (Live Demo) لو متاح."
+    }
+];
+
+const container = document.getElementById('slidesContainer');
+
+function renderSlides() {
+    container.innerHTML = "";
+    slidesData.forEach(slide => {
+        const card = document.createElement('div');
+        card.className = 'slide-card';
+        card.innerHTML = `
+            <div class="slide-header">
+                <div class="slide-title-group">
+                    <span class="slide-badge">سلايد ${slide.num}</span>
+                    <div>
+                        <div class="slide-title">${slide.titleAr}</div>
+                        <div class="slide-title-en">${slide.titleEn}</div>
+                    </div>
+                </div>
+                <button class="copy-btn" onclick="copyText(this, \`${slide.script}\`)">نسخ النص</button>
+            </div>
+            <div class="slide-body">
+                <div class="script-box">${slide.script}</div>
+                <div class="tip-box">💡 <strong>نصيحة للعرض:</strong> ${slide.tip}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function copyText(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerText;
+        btn.innerText = "تم النسخ ✓";
+        btn.style.background = "#16a34a";
+        btn.style.color = "white";
+        setTimeout(() => {
+            btn.innerText = original;
+            btn.style.background = "";
+            btn.style.color = "";
+        }, 1500);
+    });
+}
+
+renderSlides();
+</script>
+
+</body>
+</html>

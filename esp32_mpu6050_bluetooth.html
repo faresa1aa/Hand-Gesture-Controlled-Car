@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شرح كود الريموت الذكي للسيارة (ESP32 + MPU6050 + Bluetooth)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Utilitarian · Technical Code Explainer · Answer-first compact hero · Code-left / Arabic-comment-right split · IBM Plex Sans Arabic + JetBrains Mono · Crisp Gallery White (#FFFFFF) + Deep Cobalt (#1E40AF) · 0px radius · Side-by-side annotated code blocks · 0 cards, 1px hairlines */
+
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #1D4ED8;
+      --accent-text: #1E3A8A;
+      --code-bg: #F8FAFC;
+      --kw: #7C3AED;
+      --type: #0F766E;
+      --str: #B45309;
+      --num: #1D4ED8;
+      --cmt: #475569;
+      --fn: #0369A1;
+      --pad-x: clamp(20px, 6vw, 88px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 56px var(--pad-x) 88px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    /* Hero */
+    header.hero {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 28px;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.2vw, 48px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+      color: var(--ink);
+      text-wrap: pretty;
+    }
+
+    .deck {
+      font-size: 17px;
+      color: var(--ink2);
+      max-width: 72ch;
+      margin: 0 0 20px;
+    }
+
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent-text);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .metric-lbl {
+      display: block;
+      font-size: 13px;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    .sec {
+      margin-top: 56px;
+    }
+
+    h2 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 0 0 8px;
+      text-wrap: pretty;
+    }
+
+    .sec-desc {
+      font-size: 15px;
+      color: var(--ink2);
+      margin: 0 0 20px;
+      max-width: 72ch;
+    }
+
+    /* Side-by-side Code + Arabic Comment Table-like Open Grid */
+    .annotated-block {
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .col-headers {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      direction: ltr;
+      border-bottom: 1px solid var(--hair);
+      padding: 10px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .col-headers .ch-code {
+      padding-right: 20px;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .col-headers .ch-exp {
+      direction: rtl;
+      text-align: right;
+      padding-right: 8px;
+      border-left: 1px solid var(--hair);
+      padding-left: 20px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      direction: ltr;
+      border-top: 1px solid var(--hair);
+      align-items: start;
+    }
+
+    .row:first-of-type {
+      border-top: none;
+    }
+
+    .code-cell {
+      direction: ltr;
+      text-align: left;
+      padding: 14px 20px 14px 12px;
+      background: var(--code-bg);
+      border-left: 3px solid var(--accent);
+      overflow-x: auto;
+    }
+
+    pre {
+      margin: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .exp-cell {
+      direction: rtl;
+      text-align: right;
+      padding: 14px 12px 14px 20px;
+      border-left: 1px solid var(--hair);
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink2);
+    }
+
+    .exp-cell strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .exp-cell code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent-text);
+      background: #EFF6FF;
+      padding: 1px 5px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .exp-list {
+      margin: 6px 0 0;
+      padding-right: 18px;
+      padding-left: 0;
+    }
+
+    .exp-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Syntax Highlighting */
+    .kw { color: var(--kw); font-weight: 600; }
+    .tp { color: var(--type); font-weight: 600; }
+    .st { color: var(--str); }
+    .nm { color: var(--num); }
+    .cm { color: var(--cmt); font-style: italic; }
+    .fn { color: var(--fn); font-weight: 600; }
+
+    /* Reference Table */
+    .table-wrap {
+      overflow: visible;
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      text-align: right;
+    }
+
+    thead th {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-text);
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 10px 12px;
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      border-bottom: 1px solid var(--hair);
+      padding: 11px 12px;
+      color: var(--ink2);
+      vertical-align: top;
+    }
+
+    td.mono, th.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    @media screen and (max-width: 860px) {
+      .col-headers {
+        display: none;
+      }
+      .row {
+        grid-template-columns: 1fr;
+      }
+      .exp-cell {
+        border-left: none;
+        border-top: 1px dashed var(--hair);
+        padding: 12px 4px 18px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+    }
+
+    @media print {
+      @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+      :root { --pad-x: 4mm; }
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+      *:not(.img-wrap) { overflow: visible !important; }
+      * { white-space: normal !important; }
+      section, .sec, .sec-s { margin-top: 32px !important; }
+      table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+      thead { display: table-header-group; }
+      tfoot { display: table-row-group; }
+      th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+      img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+      pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+      tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+      h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+      p { orphans: 3; widows: 3; }
+      main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <h1>كود الريموت الذكي للتحكم في السيارة بحركة اليد</h1>
+    <p class="deck">
+      برنامج ESP32 يقرأ ميل اليد من حساس <strong>MPU6050</strong>، يتعلم اتجاهاتك بالمعايرة ويحفظها في الذاكرة الدائمة، ثم يرسل أوامر الحركة (<code>F / B / R / L / S</code>) عبر البلوتوث إلى سيارة باسم <code>HandCar</code>.
+    </p>
+    <div class="hero-metrics">
+      <div>
+        <span class="metric-val">I2C: 21 / 22</span>
+        <span class="metric-lbl">أطراف توصيل حساس MPU6050</span>
+      </div>
+      <div>
+        <span class="metric-val">~20° / ~14°</span>
+        <span class="metric-lbl">زاوية بدء الحركة للأمام/الجانبين مقابل الخلف</span>
+      </div>
+      <div>
+        <span class="metric-val">50 ms</span>
+        <span class="metric-lbl">معدل إرسال الأوامر (20 مرة في الثانية)</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Section 1 -->
+    <section class="sec">
+      <h2>١. المكتبات، الثوابت، والمتغيرات العامة</h2>
+      <p class="sec-desc">تجهيز الاتصال بالحساس والبلوتوث والذاكرة الدائمة، وتحديد عتبات الميل التي تفصل بين الحركة والتوقف.</p>
+
+      <div class="annotated-block">
+        <div class="col-headers">
+          <div class="ch-code">C++ / Arduino Code</div>
+          <div class="ch-exp">الشرح والكومنتات</div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">#include</span> <span class="st">&lt;Wire.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;Preferences.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;BluetoothSerial.h&gt;</span>
+<span class="tp">BluetoothSerial</span> SerialBT;
+<span class="tp">Preferences</span> prefs;</pre></div>
+          <div class="exp-cell">
+            <strong>استدعاء المكتبات وتجهيز الكائنات:</strong>
+            <ul class="exp-list">
+              <li><code>Wire.h</code>: للتواصل مع حساس MPU6050 عبر بروتوكول I2C.</li>
+              <li><code>Preferences.h</code>: لحفظ قيم المعايرة في ذاكرة الفلاش (NVS) حتى لا تضيع عند فصل الكهرباء.</li>
+              <li><code>BluetoothSerial.h</code>: لفتح اتصال بلوتوث كلاسيكي وإرسال الأوامر للسيارة عبر الكائن <code>SerialBT</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">const int</span> BOOT_BTN = <span class="nm">0</span>;
+
+<span class="kw">const float</span> LIMIT = <span class="nm">0.34</span>;     <span class="cm">// tilt to start moving (about 20 degrees)</span>
+<span class="kw">const float</span> RELEASE = <span class="nm">0.22</span>;   <span class="cm">// tilt below this to stop</span>
+<span class="kw">const float</span> BACK_LIMIT = <span class="nm">0.24</span>;    <span class="cm">// backward needs less tilt (about 14 degrees)</span>
+<span class="kw">const float</span> BACK_RELEASE = <span class="nm">0.15</span>;
+<span class="tp">uint8_t</span> mpuAddr = <span class="nm">0</span>;
+<span class="kw">unsigned long</span> lastTry = <span class="nm">0</span>;
+
+<span class="kw">float</span> flat[<span class="nm">3</span>], fwd[<span class="nm">3</span>], rgt[<span class="nm">3</span>];   <span class="cm">// learned directions</span></pre></div>
+          <div class="exp-cell">
+            <strong>الثوابت والمتغيرات الأساسية:</strong>
+            <ul class="exp-list">
+              <li><code>BOOT_BTN = 0</code>: زر BOOT المدمج في ESP32 لإعادة المعايرة في أي وقت.</li>
+              <li><code>LIMIT</code> و <code>RELEASE</code>: نظام <strong>Hysteresis</strong> لمنع تذبذب السيارة؛ تبدأ الحركة عند ميل <code>0.34</code> (~20°) ولا تتوقف إلا عند النزول تحت <code>0.22</code>.</li>
+              <li><code>BACK_LIMIT</code> و <code>BACK_RELEASE</code>: عتبات أقل للخلف (~14°) لأن إمالة اليد للخلف أصعب تشريحياً.</li>
+              <li><code>mpuAddr</code>: عنوان الحساس على I2C، و<code>lastTry</code>: توقيت آخر محاولة اتصال بلوتوث.</li>
+              <li><code>flat</code>, <code>fwd</code>, <code>rgt</code>: متجهات ثلاثية الأبعاد (X, Y, Z) تحفظ وضع اليد المستوي والأمام واليمين.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="sec">
+      <h2>٢. تهيئة حساس الحركة (initMPU)</h2>
+      <p class="sec-desc">البحث عن عنوان الحساس على ناقل I2C وإيقاظه من وضع السكون الافتراضي.</p>
+
+      <div class="annotated-block">
+        <div class="col-headers">
+          <div class="ch-code">C++ / Arduino Code</div>
+          <div class="ch-exp">الشرح والكومنتات</div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">void</span> <span class="fn">initMPU</span>() {
+  mpuAddr = <span class="nm">0</span>;
+  <span class="kw">for</span> (<span class="tp">uint8_t</span> a = <span class="nm">0x68</span>; a &lt;= <span class="nm">0x69</span>; a++) {
+    Wire.<span class="fn">beginTransmission</span>(a);
+    <span class="kw">if</span> (Wire.<span class="fn">endTransmission</span>() == <span class="nm">0</span>) { mpuAddr = a; <span class="kw">break</span>; }
+  }
+  <span class="kw">if</span> (mpuAddr == <span class="nm">0</span>) { Serial.<span class="fn">println</span>(<span class="st">"MPU6050 NOT FOUND"</span>); <span class="kw">return</span>; }
+  Wire.<span class="fn">beginTransmission</span>(mpuAddr);
+  Wire.<span class="fn">write</span>(<span class="nm">0x6B</span>);
+  Wire.<span class="fn">write</span>(<span class="nm">0</span>);
+  Wire.<span class="fn">endTransmission</span>();
+  <span class="fn">delay</span>(<span class="nm">100</span>);
+}</pre></div>
+          <div class="exp-cell">
+            <strong>اكتشاف وتشغيل MPU6050:</strong>
+            <ul class="exp-list">
+              <li>يجرب العنوانين القياسيين للحساس (<code>0x68</code> و <code>0x69</code>)؛ إذا رد أحدهما بنجاح (<code>0</code>) يحفظه في <code>mpuAddr</code>.</li>
+              <li>إذا لم يجد الحساس يطبع رسالة خطأ ويعود فوراً.</li>
+              <li>يكتب القيمة <code>0</code> في مسجل الطاقة <code>0x6B</code> (PWR_MGMT_1) لإخراج الحساس من وضع النوم وتفعيل القراءة.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="sec">
+      <h2>٣. دوال المتجهات وقراءة التسارع</h2>
+      <p class="sec-desc">حسابات رياضية لتحويل قراءات الحساس الخام إلى متجه وحدة يعبّر عن اتجاه الجاذبية بدقة.</p>
+
+      <div class="annotated-block">
+        <div class="col-headers">
+          <div class="ch-code">C++ / Arduino Code</div>
+          <div class="ch-exp">الشرح والكومنتات</div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">float</span> <span class="fn">dot</span>(<span class="kw">const float</span> *a, <span class="kw">const float</span> *b) {
+  <span class="kw">return</span> a[<span class="nm">0</span>] * b[<span class="nm">0</span>] + a[<span class="nm">1</span>] * b[<span class="nm">1</span>] + a[<span class="nm">2</span>] * b[<span class="nm">2</span>];
+}
+
+<span class="kw">bool</span> <span class="fn">normalize</span>(<span class="kw">float</span> *v) {
+  <span class="kw">float</span> n = <span class="fn">sqrt</span>(<span class="fn">dot</span>(v, v));
+  <span class="kw">if</span> (n == <span class="nm">0</span>) <span class="kw">return false</span>;
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">3</span>; i++) v[i] /= n;
+  <span class="kw">return true</span>;
+}</pre></div>
+          <div class="exp-cell">
+            <strong>الضرب القياسي والتطبيع (Unit Vector):</strong>
+            <ul class="exp-list">
+              <li><code>dot</code>: تحسب الضرب القياسي بين متجهين لقياس مدى تطابق اتجاه الميل مع اتجاه معين.</li>
+              <li><code>normalize</code>: تقسم كل محور على طول المتجه <code>n</code> ليصبح طوله الكلي <code>1</code>، مما يلغي تأثير اختلاف شدة التسارع ويبقي الاتجاه فقط.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">bool</span> <span class="fn">readAccel</span>(<span class="kw">float</span> *g) {
+  <span class="kw">if</span> (mpuAddr == <span class="nm">0</span>) <span class="fn">initMPU</span>();
+  <span class="kw">if</span> (mpuAddr == <span class="nm">0</span>) <span class="kw">return false</span>;
+  Wire.<span class="fn">beginTransmission</span>(mpuAddr);
+  Wire.<span class="fn">write</span>(<span class="nm">0x3B</span>);
+  <span class="kw">if</span> (Wire.<span class="fn">endTransmission</span>(<span class="kw">false</span>) != <span class="nm">0</span> ||
+      Wire.<span class="fn">requestFrom</span>(mpuAddr, (<span class="tp">uint8_t</span>)<span class="nm">6</span>) &lt; <span class="nm">6</span>) {
+    mpuAddr = <span class="nm">0</span>;
+    <span class="kw">return false</span>;
+  }
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">3</span>; i++) {
+    <span class="tp">int16_t</span> hi = Wire.<span class="fn">read</span>();
+    <span class="tp">int16_t</span> lo = Wire.<span class="fn">read</span>();
+    g[i] = (<span class="tp">int16_t</span>)((hi &lt;&lt; <span class="nm">8</span>) | lo);
+  }
+  <span class="kw">if</span> (!<span class="fn">normalize</span>(g)) { mpuAddr = <span class="nm">0</span>; <span class="kw">return false</span>; }
+  <span class="kw">return true</span>;
+}</pre></div>
+          <div class="exp-cell">
+            <strong>قراءة محاور التسارع الثلاثة:</strong>
+            <ul class="exp-list">
+              <li>إذا انقطع الاتصال بالحساس يعيد تهيئته تلقائياً.</li>
+              <li>يطلب 6 بايت بدءاً من المسجل <code>0x3B</code> (بايتان لكل محور: X, Y, Z).</li>
+              <li>إذا فشل الاتصال يصفر <code>mpuAddr</code> لإعادة المحاولة لاحقاً.</li>
+              <li>يدمج البايت الأعلى <code>hi</code> والأدنى <code>lo</code> لتكوين رقم صحيح بإشارة (16-bit)، ثم يطبع المتجه عبر <code>normalize(g)</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="sec">
+      <h2>٤. التعلم والمعايرة وحفظ الإعدادات</h2>
+      <p class="sec-desc">ميزة ذكية تجعل الريموت يعمل بأي طريقة تثبيت للحساس على اليد، عبر تعلم اتجاه الوضع المستوي والأمام واليمين وحفظهم في الفلاش.</p>
+
+      <div class="annotated-block">
+        <div class="col-headers">
+          <div class="ch-code">C++ / Arduino Code</div>
+          <div class="ch-exp">الشرح والكومنتات</div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="cm">// wait until the hand is tilted, then save that direction</span>
+<span class="kw">void</span> <span class="fn">learn</span>(<span class="kw">const char</span> *msg, <span class="kw">float</span> *axis, <span class="kw">const float</span> *other) {
+  Serial.<span class="fn">println</span>(msg);
+  <span class="fn">delay</span>(<span class="nm">2000</span>);
+  <span class="kw">while</span> (<span class="kw">true</span>) {
+    <span class="kw">float</span> g[<span class="nm">3</span>];
+    <span class="kw">if</span> (<span class="fn">readAccel</span>(g)) {
+      <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">3</span>; i++) axis[i] = g[i] - flat[i];
+      <span class="kw">if</span> (other) {
+        <span class="kw">float</span> k = <span class="fn">dot</span>(axis, other);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">3</span>; i++) axis[i] -= k * other[i];
+      }
+      <span class="kw">if</span> (<span class="fn">sqrt</span>(<span class="fn">dot</span>(axis, axis)) &gt; <span class="nm">0.4</span>) <span class="kw">break</span>;
+    }
+    <span class="fn">delay</span>(<span class="nm">100</span>);
+  }
+  <span class="fn">normalize</span>(axis);
+  Serial.<span class="fn">println</span>(<span class="st">"OK. Return to flat."</span>);
+  <span class="fn">delay</span>(<span class="nm">2500</span>);
+}</pre></div>
+          <div class="exp-cell">
+            <strong>دالة تعلم الاتجاه (<code>learn</code>):</strong>
+            <ul class="exp-list">
+              <li>تنتظر المستخدم يميل يده حتى يتجاوز الفرق عن الوضع المستوي (<code>g - flat</code>) قيمة <code>0.4</code>.</li>
+              <li><strong>تعامد المحاور (Gram-Schmidt):</strong> إذا مُرر متجه سابق <code>other</code> (مثل <code>fwd</code> أثناء تعلم <code>rgt</code>)، تطرح إسقاطه لضمان أن اليمين متعامد تماماً 90° على الأمام حتى لو لم يمل المستخدم يده بدقة مثالية.</li>
+              <li>تطبع "OK" وتعطي 2.5 ثانية لإرجاع اليد مستوية.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">void</span> <span class="fn">calibrate</span>() {
+  Serial.<span class="fn">println</span>(<span class="st">"Hold the hand FLAT..."</span>);
+  <span class="fn">delay</span>(<span class="nm">3000</span>);
+  <span class="kw">while</span> (!<span class="fn">readAccel</span>(flat)) <span class="fn">delay</span>(<span class="nm">500</span>);
+  <span class="fn">learn</span>(<span class="st">"Tilt FORWARD and hold"</span>, fwd, <span class="kw">nullptr</span>);
+  <span class="fn">learn</span>(<span class="st">"Tilt RIGHT and hold"</span>, rgt, fwd);
+  prefs.<span class="fn">putBytes</span>(<span class="st">"flat"</span>, flat, <span class="kw">sizeof</span>(flat));
+  prefs.<span class="fn">putBytes</span>(<span class="st">"fwd"</span>, fwd, <span class="kw">sizeof</span>(fwd));
+  prefs.<span class="fn">putBytes</span>(<span class="st">"rgt"</span>, rgt, <span class="kw">sizeof</span>(rgt));
+  Serial.<span class="fn">println</span>(<span class="st">"Calibration saved"</span>);
+}
+
+<span class="kw">bool</span> <span class="fn">loadCalibration</span>() {
+  <span class="kw">return</span> prefs.<span class="fn">getBytes</span>(<span class="st">"flat"</span>, flat, <span class="kw">sizeof</span>(flat)) == <span class="kw">sizeof</span>(flat) &amp;&amp;
+         prefs.<span class="fn">getBytes</span>(<span class="st">"fwd"</span>, fwd, <span class="kw">sizeof</span>(fwd)) == <span class="kw">sizeof</span>(fwd) &amp;&amp;
+         prefs.<span class="fn">getBytes</span>(<span class="st">"rgt"</span>, rgt, <span class="kw">sizeof</span>(rgt)) == <span class="kw">sizeof</span>(rgt);
+}</pre></div>
+          <div class="exp-cell">
+            <strong>تنفيذ المعايرة وحفظها/استرجاعها:</strong>
+            <ul class="exp-list">
+              <li><code>calibrate</code>: تسجل وضع اليد المستوية <code>flat</code> بعد 3 ثوانٍ، ثم تتعلم الأمام <code>fwd</code>، ثم اليمين <code>rgt</code> (متعامداً على الأمام)، وتحفظ المصفوفات الثلاث في الذاكرة الدائمة عبر <code>putBytes</code>.</li>
+              <li><code>loadCalibration</code>: تُستدعى عند التشغيل؛ إذا وجدت القيم الثلاثة كاملة في الذاكرة ترجع <code>true</code> لتخطي المعايرة.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="sec">
+      <h2>٥. الاتصال بالسيارة والتهيئة (connectCar و setup)</h2>
+      <p class="sec-desc">إعداد المنافذ، تحميل المعايرة المحفوظة، وتشغيل البلوتوث في وضع Master للبحث عن السيارة.</p>
+
+      <div class="annotated-block">
+        <div class="col-headers">
+          <div class="ch-code">C++ / Arduino Code</div>
+          <div class="ch-exp">الشرح والكومنتات</div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">void</span> <span class="fn">connectCar</span>() {
+  lastTry = <span class="fn">millis</span>();
+  Serial.<span class="fn">println</span>(<span class="st">"Connecting to HandCar..."</span>);
+  <span class="kw">if</span> (SerialBT.<span class="fn">connect</span>(<span class="tp">String</span>(<span class="st">"HandCar"</span>))) Serial.<span class="fn">println</span>(<span class="st">"Connected!"</span>);
+  <span class="kw">else</span> Serial.<span class="fn">println</span>(<span class="st">"HandCar not found yet."</span>);
+}</pre></div>
+          <div class="exp-cell">
+            <strong>محاولة الاتصال بالسيارة:</strong>
+            <ul class="exp-list">
+              <li>تسجل وقت المحاولة في <code>lastTry</code> لمنع تكرار المحاولات المتلاحقة بدون فاصل.</li>
+              <li>تبحث وتتصل بالبلوتوث الخاص بالسيارة والذي يجب أن يكون اسمه <code>HandCar</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">void</span> <span class="fn">setup</span>() {
+  Serial.<span class="fn">begin</span>(<span class="nm">115200</span>);
+  Wire.<span class="fn">begin</span>(<span class="nm">21</span>, <span class="nm">22</span>);
+  Wire.<span class="fn">setTimeOut</span>(<span class="nm">50</span>);
+  <span class="fn">pinMode</span>(BOOT_BTN, INPUT_PULLUP);
+  <span class="fn">initMPU</span>();
+  prefs.<span class="fn">begin</span>(<span class="st">"hand"</span>, <span class="kw">false</span>);
+  <span class="kw">if</span> (!<span class="fn">loadCalibration</span>()) <span class="fn">calibrate</span>();
+  SerialBT.<span class="fn">begin</span>(<span class="st">"HandRemote"</span>, <span class="kw">true</span>);
+  <span class="fn">connectCar</span>();
+}</pre></div>
+          <div class="exp-cell">
+            <strong>دالة التهيئة عند الإقلاع:</strong>
+            <ul class="exp-list">
+              <li>تبدأ الاتصال التسلسلي للمراقبة، وتفعل I2C على <code>SDA=21, SCL=22</code> مع مهلة 50ms لمنع تجمد الكود إذا فُصل السلك.</li>
+              <li>تضبط زر BOOT بمقاومة سحب داخلية، وتفتح مساحة التخزين <code>"hand"</code> للقراءة والكتابة (<code>false</code>).</li>
+              <li>إذا لم تكن هناك معايرة سابقة تبدأ <code>calibrate()</code>، ثم تشغل البلوتوث باسم <code>"HandRemote"</code> في وضع Master (<code>true</code>) وتتصل بالسيارة.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="sec">
+      <h2>٦. حلقة التحكم الرئيسية (loop)</h2>
+      <p class="sec-desc">تنعيم القراءات لتجاهل اهتزاز اليد، حساب الميل في الاتجاهات الأربعة، وإرسال الأمر المناسب كل 50 مللي ثانية.</p>
+
+      <div class="annotated-block">
+        <div class="col-headers">
+          <div class="ch-code">C++ / Arduino Code</div>
+          <div class="ch-exp">الشرح والكومنتات</div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre><span class="kw">float</span> smooth[<span class="nm">3</span>];
+<span class="kw">bool</span> started = <span class="kw">false</span>;
+<span class="kw">char</span> cmd = <span class="st">'S'</span>;
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span> (<span class="fn">digitalRead</span>(BOOT_BTN) == LOW) {
+    <span class="kw">if</span> (SerialBT.<span class="fn">connected</span>()) SerialBT.<span class="fn">write</span>(<span class="st">'S'</span>);
+    <span class="fn">calibrate</span>();
+    started = <span class="kw">false</span>;
+    cmd = <span class="st">'S'</span>;
+  }
+  <span class="kw">if</span> (!SerialBT.<span class="fn">connected</span>() &amp;&amp; <span class="fn">millis</span>() - lastTry &gt; <span class="nm">5000</span>) <span class="fn">connectCar</span>();</pre></div>
+          <div class="exp-cell">
+            <strong>زر إعادة المعايرة وإعادة الاتصال:</strong>
+            <ul class="exp-list">
+              <li>إذا ضُغط زر BOOT (<code>LOW</code>)، يرسل أمر توقف <code>'S'</code> للسيارة أماناً، ثم يعيد المعايرة ويصفر الفلتر.</li>
+              <li>إذا كان البلوتوث مفصولاً ومضت أكثر من 5 ثوانٍ على آخر محاولة، يعيد الاتصال بالسيارة تلقائياً.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre>  <span class="kw">float</span> g[<span class="nm">3</span>];
+  <span class="kw">if</span> (!<span class="fn">readAccel</span>(g)) {
+    <span class="kw">if</span> (SerialBT.<span class="fn">connected</span>()) SerialBT.<span class="fn">write</span>(<span class="st">'S'</span>);
+    <span class="fn">delay</span>(<span class="nm">200</span>);
+    <span class="kw">return</span>;
+  }
+  <span class="cm">// low pass filter to ignore hand shaking</span>
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">3</span>; i++)
+    smooth[i] = started ? <span class="nm">0.6</span> * smooth[i] + <span class="nm">0.4</span> * g[i] : g[i];
+  started = <span class="kw">true</span>;</pre></div>
+          <div class="exp-cell">
+            <strong>قراءة الحساس وفلتر تنعيم الاهتزاز:</strong>
+            <ul class="exp-list">
+              <li>إذا فشلت قراءة الحساس يرسل فوراً <code>'S'</code> لإيقاف السيارة حتى لا تستمر في السير بلا تحكم.</li>
+              <li><strong>Low-Pass Filter:</strong> يدمج 60% من القراءة السابقة مع 40% من القراءة الجديدة لتجاهل الرعشة السريعة لليد؛ في أول دورة فقط يأخذ القراءة مباشرة.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="code-cell"><pre>  <span class="kw">float</span> d[<span class="nm">3</span>] = {smooth[<span class="nm">0</span>] - flat[<span class="nm">0</span>], smooth[<span class="nm">1</span>] - flat[<span class="nm">1</span>], smooth[<span class="nm">2</span>] - flat[<span class="nm">2</span>]};
+  <span class="kw">float</span> f = <span class="fn">dot</span>(d, fwd), r = <span class="fn">dot</span>(d, rgt);
+
+  <span class="cm">// keep the current command until the hand is nearly flat again</span>
+  <span class="kw">bool</span> hold = (cmd == <span class="st">'F'</span> &amp;&amp; f &gt; RELEASE) || (cmd == <span class="st">'B'</span> &amp;&amp; f &lt; -BACK_RELEASE) ||
+              (cmd == <span class="st">'R'</span> &amp;&amp; r &gt; RELEASE) || (cmd == <span class="st">'L'</span> &amp;&amp; r &lt; -RELEASE);
+  <span class="kw">if</span> (!hold) {
+    cmd = <span class="st">'S'</span>;
+    <span class="kw">if</span> (<span class="fn">fabs</span>(f) &gt;= <span class="fn">fabs</span>(r)) {
+      <span class="kw">if</span> (f &gt; LIMIT)       cmd = <span class="st">'F'</span>;
+      <span class="kw">else if</span> (f &lt; -BACK_LIMIT) cmd = <span class="st">'B'</span>;
+    } <span class="kw">else</span> {
+      <span class="kw">if</span> (r &gt; LIMIT)       cmd = <span class="st">'R'</span>;
+      <span class="kw">else if</span> (r &lt; -LIMIT) cmd = <span class="st">'L'</span>;
+    }
+  }
+
+  <span class="kw">if</span> (SerialBT.<span class="fn">connected</span>()) SerialBT.<span class="fn">write</span>(cmd);
+  Serial.<span class="fn">printf</span>(<span class="st">"cmd=%c bt=%d\n"</span>, cmd, SerialBT.<span class="fn">connected</span>());
+  <span class="fn">delay</span>(<span class="nm">50</span>);
+}</pre></div>
+          <div class="exp-cell">
+            <strong>حساب الاتجاه وإرسال الأمر:</strong>
+            <ul class="exp-list">
+              <li>يحسب مقدار الانحراف <code>d</code> عن الوضع المستوي، ثم يسقطه على محور الأمام <code>f</code> ومحور اليمين <code>r</code>.</li>
+              <li><code>hold</code>: يحافظ على الأمر الحالي طالما اليد لم تعد قريبة من الوضع المستوي (عتبة الإيقاف <code>RELEASE</code>).</li>
+              <li>إذا انتهى الـ <code>hold</code>، يقارن المحور الأقوى (<code>fabs(f) &gt;= fabs(r)</code>) ويختار <code>'F'</code> أو <code>'B'</code> أو <code>'R'</code> أو <code>'L'</code> إذا تجاوزت القيمة حد البدء، وإلا يبقى <code>'S'</code>.</li>
+              <li>يرسل الحرف عبر البلوتوث ويطبعه على السيريال للمراقبة، ثم ينتظر <code>50ms</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Summary Table -->
+    <section class="sec">
+      <h2>٧. ملخص أوامر الحركة وعتبات الميل</h2>
+      <p class="sec-desc">جدول مرجعي سريع للأحرف المرسلة عبر البلوتوث وشروط تفعيل وإيقاف كل اتجاه.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="mono">الأمر (Char)</th>
+              <th>الاتجاه</th>
+              <th class="mono">عتبة البدء</th>
+              <th class="mono">عتبة التوقف</th>
+              <th>ملاحظة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">'F'</td>
+              <td>للأمام (Forward)</td>
+              <td class="mono">f &gt; 0.34</td>
+              <td class="mono">f &le; 0.22</td>
+              <td>ميل للأمام بحوالي 20 درجة</td>
+            </tr>
+            <tr>
+              <td class="mono">'B'</td>
+              <td>للخلف (Backward)</td>
+              <td class="mono">f &lt; -0.24</td>
+              <td class="mono">f &ge; -0.15</td>
+              <td>زاوية أقل (~14 درجة) لراحة اليد</td>
+            </tr>
+            <tr>
+              <td class="mono">'R'</td>
+              <td>لليمين (Right)</td>
+              <td class="mono">r &gt; 0.34</td>
+              <td class="mono">r &le; 0.22</td>
+              <td>يفعّل فقط إذا كان الميل الجانبي أكبر من الأمامي/الخلفي</td>
+            </tr>
+            <tr>
+              <td class="mono">'L'</td>
+              <td>لليسار (Left)</td>
+              <td class="mono">r &lt; -0.34</td>
+              <td class="mono">r &ge; -0.22</td>
+              <td>يفعّل فقط إذا كان الميل الجانبي أكبر من الأمامي/الخلفي</td>
+            </tr>
+            <tr>
+              <td class="mono">'S'</td>
+              <td>توقف (Stop)</td>
+              <td class="mono">—</td>
+              <td class="mono">—</td>
+              <td>الوضع الافتراضي أو عند انقطاع الحساس أو الضغط على BOOT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
